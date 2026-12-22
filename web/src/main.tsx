@@ -408,7 +408,7 @@ function Studio({ page, prompt, setPrompt, team, setTeam, model, setModel, snaps
               error ? <><div className="response-error-icon"><TriangleAlert size={18}/></div><b>Request could not complete</b><span>{error}</span></> :
               <div className="answer-copy">{answer}</div>}
           </div>}
-        {answer && <div className="answer-box"><div className="answer-header"><b><Sparkles size={14}/> Model output</b><button className="icon-button" onClick={() => navigator.clipboard.writeText(answer).then(() => window.dispatchEvent(new CustomEvent('nexus-toast', { detail: 'Response copied' })))} title="Copy response"><Blocks size={15}/></button></div><div>{answer}</div></div>}
+        {answer && <div className="answer-box"><div className="answer-header"><b><Sparkles size={14}/> Model output</b><button className="icon-button" onClick={() => navigator.clipboard.writeText(answer).then(() => window.dispatchEvent(new CustomEvent('routing-toast', { detail: 'Response copied' })))} title="Copy response"><Blocks size={15}/></button></div><div>{answer}</div></div>}
         {result?.status === 200 && <div className="metadata-grid"><div><span>PROVIDER</span><b><span className={cx('provider-dot', result.provider || undefined)}/>{result.provider || '—'}{result.fallback && <span className="fallback-inline">fallback</span>}</b></div>
           <div><span>LATENCY</span><b><Timer size={14}/>{pretty(result.latency_ms)} ms</b></div><div><span>TOKENS</span><b><Gauge size={14}/>{result.usage?.total_tokens ?? '—'}</b></div>
           <div><span>REQUEST ID</span><b className="request-code">{result.id.slice(0, 12) || '—'}</b></div></div>}
@@ -472,8 +472,8 @@ function AppWithToast() {
     const listener: EventListener = event => {
       if (event instanceof CustomEvent && typeof event.detail === 'string') setRelay(event.detail)
     }
-    window.addEventListener('nexus-toast', listener)
-    return () => window.removeEventListener('nexus-toast', listener)
+    window.addEventListener('routing-toast', listener)
+    return () => window.removeEventListener('routing-toast', listener)
   }, [])
   return <><App/>{relay && <div className="toast"><ShieldCheck size={16}/>{relay}</div>}</>
 }

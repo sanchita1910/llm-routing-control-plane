@@ -10,8 +10,8 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[1]
 SAFE_KEYS = {
     "http.method", "http.route", "http.status_code", "db.system", "db.operation.name",
-    "nexusai.provider", "nexusai.provider.outcome", "nexusai.fallback",
-    "nexusai.simulated", "nexusai.quota.outcome", "nexusai.rejection.reason",
+    "routing.provider", "routing.provider.outcome", "routing.fallback",
+    "routing.simulated", "routing.quota.outcome", "routing.rejection.reason",
 }
 
 
@@ -40,7 +40,7 @@ def sanitize(trace_data, event):
 
 def main():
     load_dotenv(ROOT / ".env", override=False)
-    base = os.getenv("NEXUSAI_BASE_URL", "http://127.0.0.1:28000").rstrip("/")
+    base = os.getenv("GATEWAY_BASE_URL", "http://127.0.0.1:28000").rstrip("/")
     fixture_path = ROOT / "web/src/data/public-demo.json"
     with httpx.Client(timeout=5) as client:
         dashboard = client.get(f"{base}/api/demo/dashboard").raise_for_status().json()

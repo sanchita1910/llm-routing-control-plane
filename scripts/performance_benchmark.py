@@ -38,7 +38,7 @@ def main():
     if not 5 <= args.samples <= 100 or not 1 <= args.warmups <= 10:
         parser.error("Use 5–100 measured samples and 1–10 warm-ups.")
 
-    base = os.getenv("NEXUSAI_BASE_URL", "http://127.0.0.1:28000")
+    base = os.getenv("GATEWAY_BASE_URL", "http://127.0.0.1:28000")
     model = os.getenv("OLLAMA_MODEL", "llama3.2:1b")
     key = os.getenv("STUDIO_API_KEY", "")
     if not key:

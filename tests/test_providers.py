@@ -115,7 +115,7 @@ def test_non_retryable_provider_error_does_not_fall_back():
 def test_setup_creates_template_and_missing_keys_without_replacing_existing_values(tmp_path):
     template = tmp_path / ".env.example"
     target = tmp_path / ".env"
-    template.write_text("NEXUS_DEMO=1\nSTUDIO_BUDGET=100\n", encoding="utf-8")
+    template.write_text("GATEWAY_DEMO=1\nSTUDIO_BUDGET=100\n", encoding="utf-8")
     assert set(configure(target, template)) == {"STUDIO", "RESEARCH"}
     first = target.read_text(encoding="utf-8")
     assert "STUDIO_API_KEY=nx_" in first and "RESEARCH_API_KEY=nx_" in first

@@ -111,7 +111,7 @@ Setup creates local demo team keys in `.env`. Keep that file private; it is igno
 Start Docker Desktop and Ollama:
 
 ```sh
-docker compose --project-name nexusai-cafe-day up -d --wait
+docker compose --project-name llm-routing-control-plane up -d --wait
 ollama serve
 ```
 
@@ -187,7 +187,7 @@ Run the automated checks from the repository root:
 cd web && npm run build
 cd web && npm run check:public
 cd web && npx playwright install chromium && npx playwright test
-cd .. && docker compose --project-name nexusai-cafe-day config --quiet
+cd .. && docker compose --project-name llm-routing-control-plane config --quiet
 ```
 
 Backend integration tests use the isolated local Redis, gateway, Ollama, Prometheus, and Tempo services. The local Playwright test submits real Ollama inference and exercises failure recovery, trace search, and bounded experiments. The public Playwright test verifies all six views and checks that no API or private-service requests are made.

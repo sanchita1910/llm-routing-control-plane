@@ -17,7 +17,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=Path("docs/benchmarks/mock-experiments.json"))
     args = parser.parse_args()
-    base = os.getenv("NEXUSAI_BASE_URL", "http://127.0.0.1:28000")
+    base = os.getenv("GATEWAY_BASE_URL", "http://127.0.0.1:28000")
     with httpx.Client(timeout=15) as client:
         status = client.get(f"{base}/api/demo/labs/status").raise_for_status().json()
         if not status["tracing_enabled"]:

@@ -3,7 +3,7 @@ services:
     image: redis:7.4-alpine
     command: ["redis-server", "--appendonly", "yes"]
     ports: ["127.0.0.1:28003:6379"]
-    networks: [nexusai]
+    networks: [llm-routing-control-plane]
     volumes: [redis-data:/data]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -13,12 +13,12 @@ services:
   prometheus:
     image: prom/prometheus:v3.3.1
     ports: ["127.0.0.1:28002:9090"]
-    networks: [nexusai]
+    networks: [llm-routing-control-plane]
     volumes: ["./ops/prometheus.yaml:/etc/prometheus/prometheus.yml:ro"]
   grafana:
     image: grafana/grafana:11.6.1
     ports: ["127.0.0.1:28001:3000"]
-    networks: [nexusai]
+    networks: [llm-routing-control-plane]
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
@@ -29,21 +29,21 @@ services:
     ports:
       - "127.0.0.1:28004:4317"
       - "127.0.0.1:28006:4318"
-    networks: [nexusai]
+    networks: [llm-routing-control-plane]
     volumes: ["./ops/otel-collector.yaml:/etc/otelcol-contrib/config.yaml:ro"]
     depends_on: [tempo]
   tempo:
     image: grafana/tempo:2.7.2
     command: ["-config.file=/etc/tempo.yaml"]
     ports: ["127.0.0.1:28005:3200"]
-    networks: [nexusai]
+    networks: [llm-routing-control-plane]
     volumes: ["./ops/tempo.yaml:/etc/tempo.yaml:ro", "tempo-data:/var/tempo"]
 volumes:
   redis-data:
-    name: nexusai-cafe-day-redis-data
+    name: llm-routing-control-plane-redis-data
   tempo-data:
-    name: nexusai-cafe-day-tempo-data
+    name: llm-routing-control-plane-tempo-data
 networks:
-  nexusai:
-    name: nexusai-cafe-day-network
+  llm-routing-control-plane:
+    name: llm-routing-control-plane-network
     driver: bridge

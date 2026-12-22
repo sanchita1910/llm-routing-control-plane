@@ -9,7 +9,7 @@ Statuses mean: **PASS** = verified with the evidence shown; **FAIL** = checked a
 | Area | Status | Evidence / notes |
 |---|---|---|
 | Baseline preserved | PASS | `git log` retains validated commit `5ab1d8d` as an ancestor; project changes are recorded in separate local commits. |
-| LLM Routing Control Plane service/process isolation | PASS | `docker compose --project-name nexusai-cafe-day ps`; gateway listens on 127.0.0.1:28000, dedicated Compose project/network/volumes and Redis data. No other project services were stopped or changed. |
+| LLM Routing Control Plane service/process isolation | PASS | `docker compose --project-name llm-routing-control-plane ps`; gateway listens on 127.0.0.1:28000, dedicated Compose project/network/volumes and Redis data. No other project services were stopped or changed. |
 | Dedicated port map | PASS | Compose maps 28001 Grafana, 28002 Prometheus, 28003 Redis, 28004 OTLP gRPC, 28005 Tempo query, 28006 OTLP HTTP to loopback. Ollama remains native on 11434. `docker compose ... config --quiet` passed. |
 | React production build | PASS | `cd web && npm run build` passed with TypeScript check. Vite reports a 679.04 kB minified JS chunk; optimization remains deferred because no performance issue was established. |
 | Browser views and live integration | PASS | `cd web && npx playwright test`: 1 Playwright test passed. It visits all six views, submits real Ollama chat, simulates fallback, checks trace/experiments and mobile viewport overflow; updated screenshots are in `docs/screenshots/`. |
@@ -21,7 +21,7 @@ Statuses mean: **PASS** = verified with the evidence shown; **FAIL** = checked a
 | All providers unavailable and overall deadline | PASS | Integration coverage exercises unavailable providers and bounded route deadlines with structured failure responses. |
 | Invalid credentials and team separation | PASS | Live invalid-key request is rejected; integration tests verify independent team Redis keys and settlements. |
 | Real Redis concurrency, quotas and refill | PASS | Integration tests use Redis Lua reservations under concurrent requests, daily-budget rejection, independent teams, token-bucket rejection/refill, and UTC day rollover. |
-| Redis fail-closed behavior | PASS | Stopped only `nexusai-cafe-day-redis-1`; gateway returned structured 503 `redis_unavailable`; restarted that container and verified PONG. |
+| Redis fail-closed behavior | PASS | Stopped only `llm-routing-control-plane-redis-1`; gateway returned structured 503 `redis_unavailable`; restarted that container and verified PONG. |
 | Redis persistence across restart | PASS | A namespaced expiring Redis marker survived restarting only the LLM Routing Control Plane Redis container. Gateway history/counters remained available. |
 | Gateway restart persistence | PASS | Restarted only the gateway process; Redis-backed dashboard history and counters remained available. |
 | Reservation retention for uncertain usage | PASS | Real Redis integration verifies reserved tokens remain charged when settlement is intentionally omitted; provider-timeout policy is documented. |

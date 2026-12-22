@@ -41,28 +41,28 @@ from .observability import read_observability
 load_dotenv()
 TRACING_ENABLED = os.getenv("OTEL_ENABLED", "1").lower() not in {"0", "false", "no"}
 LOG = logging.getLogger("uvicorn.error")
-REQUESTS = Counter("nexus_requests", "Chat requests", ["status"])
-LATENCY = Histogram("nexus_request_seconds", "Gateway duration")
-GATEWAY_OVERHEAD = Histogram("nexus_gateway_overhead_seconds", "Gateway time excluding upstream provider attempts")
-ATTEMPTS = Counter("nexus_provider_attempts", "Provider attempts", ["provider", "result"])
-PROVIDER_LATENCY = Histogram("nexus_provider_seconds", "Provider attempt duration", ["provider"])
-FALLBACKS = Counter("nexus_fallbacks", "Requests attempting an alternate provider")
-RECOVERIES = Counter("nexus_fallback_recoveries", "Requests successfully completed after a provider failure")
-PROMPT_TOKENS = Counter("nexus_prompt_tokens", "Prompt tokens reported by successful providers", ["provider"])
-COMPLETION_TOKENS = Counter("nexus_completion_tokens", "Completion tokens reported by successful providers", ["provider"])
-MODEL_LOAD = Histogram("nexus_ollama_model_load_seconds", "Ollama model load duration reported by the provider")
-PROMPT_EVAL = Histogram("nexus_ollama_prompt_eval_seconds", "Ollama prompt evaluation duration reported by the provider")
-GENERATION = Histogram("nexus_ollama_generation_seconds", "Ollama generation duration reported by the provider")
-QUOTA_OPERATION = Histogram("nexus_quota_operation_seconds", "Redis quota operation duration", ["operation"])
-PROCESS_CPU = Gauge("nexus_gateway_process_cpu_seconds", "Cumulative process CPU time sampled at the metrics endpoint")
-PROCESS_MEMORY = Gauge("nexus_gateway_process_resident_memory_bytes", "Current resident process memory sampled by ps")
-PROCESS_UPTIME = Gauge("nexus_gateway_process_uptime_seconds", "Gateway process uptime")
-REJECTIONS = Counter("nexus_quota_rejections", "Quota rejections", ["reason"])
-REJECTION_TOTAL = Counter("nexus_rejections_total", "Application request rejections", ["reason"])
-INFLIGHT = Gauge("nexus_inflight_chats", "Currently admitted chat work")
-LAB_REQUESTS = Counter("nexus_lab_requests_total", "Bounded mock-only experiment requests", ["experiment", "outcome"])
-LAB_REJECTIONS = Counter("nexus_lab_rejections_total", "Mock-only overload experiment rejections", ["reason", "mode"])
-LAB_ACTIVE = Gauge("nexus_lab_active_requests", "Active mock-only workload operations", ["mode"])
+REQUESTS = Counter("routing_requests", "Chat requests", ["status"])
+LATENCY = Histogram("routing_request_seconds", "Gateway duration")
+GATEWAY_OVERHEAD = Histogram("routing_gateway_overhead_seconds", "Gateway time excluding upstream provider attempts")
+ATTEMPTS = Counter("routing_provider_attempts", "Provider attempts", ["provider", "result"])
+PROVIDER_LATENCY = Histogram("routing_provider_seconds", "Provider attempt duration", ["provider"])
+FALLBACKS = Counter("routing_fallbacks", "Requests attempting an alternate provider")
+RECOVERIES = Counter("routing_fallback_recoveries", "Requests successfully completed after a provider failure")
+PROMPT_TOKENS = Counter("routing_prompt_tokens", "Prompt tokens reported by successful providers", ["provider"])
+COMPLETION_TOKENS = Counter("routing_completion_tokens", "Completion tokens reported by successful providers", ["provider"])
+MODEL_LOAD = Histogram("routing_ollama_model_load_seconds", "Ollama model load duration reported by the provider")
+PROMPT_EVAL = Histogram("routing_ollama_prompt_eval_seconds", "Ollama prompt evaluation duration reported by the provider")
+GENERATION = Histogram("routing_ollama_generation_seconds", "Ollama generation duration reported by the provider")
+QUOTA_OPERATION = Histogram("routing_quota_operation_seconds", "Redis quota operation duration", ["operation"])
+PROCESS_CPU = Gauge("routing_gateway_process_cpu_seconds", "Cumulative process CPU time sampled at the metrics endpoint")
+PROCESS_MEMORY = Gauge("routing_gateway_process_resident_memory_bytes", "Current resident process memory sampled by ps")
+PROCESS_UPTIME = Gauge("routing_gateway_process_uptime_seconds", "Gateway process uptime")
+REJECTIONS = Counter("routing_quota_rejections", "Quota rejections", ["reason"])
+REJECTION_TOTAL = Counter("routing_rejections_total", "Application request rejections", ["reason"])
+INFLIGHT = Gauge("routing_inflight_chats", "Currently admitted chat work")
+LAB_REQUESTS = Counter("routing_lab_requests_total", "Bounded mock-only experiment requests", ["experiment", "outcome"])
+LAB_REJECTIONS = Counter("routing_lab_rejections_total", "Mock-only overload experiment rejections", ["reason", "mode"])
+LAB_ACTIVE = Gauge("routing_lab_active_requests", "Active mock-only workload operations", ["mode"])
 LATENCY_BUCKETS = (100, 300, 1000, 3000, 10000)
 DEADLINE_SECONDS = 30
 MAX_REQUEST_BYTES = 16 * 1024
@@ -70,6 +70,17 @@ MAX_INFLIGHT_CHATS = 32
 MAX_TEAM_INFLIGHT_CHATS = 8
 REJECTION_COUNTS = {}
 PROCESS_STARTED = monotonic()
+TRACE_CUSTOM_ATTRIBUTE_SUFFIXES = frozenset({
+    "auth.outcome", "experiment.concurrency", "experiment.failure", "experiment.failures",
+    "experiment.fallback_enabled", "experiment.protected_rejections", "experiment.samples",
+    "experiment.successes", "fallback", "model", "overload.index", "overload.mode",
+    "provider", "provider.error", "provider.outcome", "quota.outcome", "rejection.reason",
+    "request_id", "simulated", "simulated_failure", "team", "usage.known",
+})
+TRACE_CUSTOM_SPAN_SUFFIXES = frozenset({
+    "experiment.overload", "experiment.reliability", "experiment.reliability.comparison",
+    "overload.request", "quota.reserve", "quota.settle", "rejection.payload", "route",
+})
 for _status in (200, 400, 401, 404, 413, 429, 503, 504):
     REQUESTS.labels(_status)
 for _reason in (
@@ -138,9 +149,9 @@ def mark_rejection(reason, *, simulated=False):
     span = trace.get_current_span()
     if span.get_span_context().is_valid:
         span.set_status(Status(StatusCode.ERROR, reason))
-        span.set_attribute("nexusai.rejection.reason", reason)
-        span.set_attribute("nexusai.simulated", simulated)
-        span.add_event("nexusai.request.rejected", {"reason": reason, "simulated": simulated})
+        span.set_attribute("routing.rejection.reason", reason)
+        span.set_attribute("routing.simulated", simulated)
+        span.add_event("routing.request.rejected", {"reason": reason, "simulated": simulated})
 
 
 async def try_acquire_chat_slot(team_id):
@@ -228,9 +239,9 @@ class RequestSizeLimitMiddleware:
         if length:
             try:
                 if int(length) > self.limit:
-                    with trace.get_tracer("nexusai.rejections").start_as_current_span("nexusai.rejection.payload") as span:
-                        span.set_attribute("nexusai.rejection.reason", "payload")
-                        span.set_attribute("nexusai.request_id", request_id)
+                    with trace.get_tracer("routing.rejections").start_as_current_span("routing.rejection.payload") as span:
+                        span.set_attribute("routing.rejection.reason", "payload")
+                        span.set_attribute("routing.request_id", request_id)
                         mark_rejection("payload")
                         trace_id = f"{span.get_span_context().trace_id:032x}"
                         await JSONResponse(
@@ -269,9 +280,9 @@ class RequestSizeLimitMiddleware:
             if not oversized:
                 raise
         if oversized:
-            with trace.get_tracer("nexusai.rejections").start_as_current_span("nexusai.rejection.payload") as span:
-                span.set_attribute("nexusai.rejection.reason", "payload")
-                span.set_attribute("nexusai.request_id", request_id)
+            with trace.get_tracer("routing.rejections").start_as_current_span("routing.rejection.payload") as span:
+                span.set_attribute("routing.rejection.reason", "payload")
+                span.set_attribute("routing.request_id", request_id)
                 mark_rejection("payload")
                 trace_id = f"{span.get_span_context().trace_id:032x}"
                 await JSONResponse(
@@ -324,9 +335,9 @@ async def lifespan(app):
         app.state.redis = redis
         app.state.quota = Quota(redis)
         app.state.ollama = Ollama(client, os.getenv("OLLAMA_MODEL", "llama3.2:1b"))
-        app.state.demo = os.getenv("NEXUS_DEMO", "0") == "1"
+        app.state.demo = os.getenv("GATEWAY_DEMO", "0") == "1"
         app.state.gateway_port = int(os.getenv("GATEWAY_PORT", "28000"))
-        app.state.tracer = trace.get_tracer("nexusai.routing")
+        app.state.tracer = trace.get_tracer("llm-routing-control-plane.gateway")
         app.state.prometheus_client = prometheus_client
         app.state.tempo_client = tempo_client
         app.state.tracing_enabled = TRACING_ENABLED
@@ -408,9 +419,9 @@ def authenticate(request):
         team = next((team for team in request.app.state.teams.values() if compare_digest(team.key, key)), None)
     span = trace.get_current_span()
     if span.get_span_context().is_valid:
-        span.set_attribute("nexusai.auth.outcome", "accepted" if team else "rejected")
+        span.set_attribute("routing.auth.outcome", "accepted" if team else "rejected")
         if team:
-            span.set_attribute("nexusai.team", team.id)
+            span.set_attribute("routing.team", team.id)
     if team is None:
         mark_rejection("invalid_api_key")
     return team
@@ -455,7 +466,7 @@ async def process_chat(request, body, team, failure=None):
     request_id = request.state.request_id
     request_span = trace.get_current_span()
     if request_span.get_span_context().is_valid:
-        request_span.set_attribute("nexusai.request_id", request_id)
+        request_span.set_attribute("routing.request_id", request_id)
     attempts = []
     provider = result = code = None
     response = None
@@ -469,8 +480,8 @@ async def process_chat(request, body, team, failure=None):
             mark_rejection("unsupported_model")
             response = error_response(404, code, "Select a model listed at /v1/models.")
         else:
-            with state.tracer.start_as_current_span("nexusai.quota.reserve") as quota_span:
-                quota_span.set_attribute("nexusai.team", team.id)
+            with state.tracer.start_as_current_span("routing.quota.reserve") as quota_span:
+                quota_span.set_attribute("routing.team", team.id)
                 quota_started = monotonic()
                 try:
                     admission, retry, reservation = await state.quota.reserve(
@@ -478,7 +489,7 @@ async def process_chat(request, body, team, failure=None):
                     )
                 finally:
                     QUOTA_OPERATION.labels("reserve").observe(monotonic() - quota_started)
-                quota_span.set_attribute("nexusai.quota.outcome", admission if admission in {"rate_limit", "budget_exhausted"} else "reserved")
+                quota_span.set_attribute("routing.quota.outcome", admission if admission in {"rate_limit", "budget_exhausted"} else "reserved")
             if admission in {"rate_limit", "budget_exhausted"}:
                 code = admission
                 mark_rejection(code)
@@ -488,24 +499,24 @@ async def process_chat(request, body, team, failure=None):
                 key = admission
                 providers = [MockFailure(failure), state.ollama] if failure else [state.ollama]
                 deadline = start + DEADLINE_SECONDS
-                with state.tracer.start_as_current_span("nexusai.route") as route_span:
-                    route_span.set_attribute("nexusai.team", team.id)
-                    route_span.set_attribute("nexusai.model", body.model)
-                    route_span.set_attribute("nexusai.simulated_failure", failure or "none")
-                    route_span.set_attribute("nexusai.request_id", request_id)
+                with state.tracer.start_as_current_span("routing.route") as route_span:
+                    route_span.set_attribute("routing.team", team.id)
+                    route_span.set_attribute("routing.model", body.model)
+                    route_span.set_attribute("routing.simulated_failure", failure or "none")
+                    route_span.set_attribute("routing.request_id", request_id)
                     provider, result = await route(
                         providers, [message.model_dump() for message in body.messages],
                         body.max_tokens, attempts, deadline,
                     )
-                    route_span.set_attribute("nexusai.fallback", len(attempts) > 1)
-                    route_span.set_attribute("nexusai.provider", provider or "none")
+                    route_span.set_attribute("routing.fallback", len(attempts) > 1)
+                    route_span.set_attribute("routing.provider", provider or "none")
                     if result is None:
                         route_span.set_status(Status(StatusCode.ERROR, "providers_unavailable"))
                 uncertain = any(attempt.get("uncertain") for attempt in attempts)
                 if not uncertain:
-                    with state.tracer.start_as_current_span("nexusai.quota.settle") as quota_span:
-                        quota_span.set_attribute("nexusai.team", team.id)
-                        quota_span.set_attribute("nexusai.usage.known", result is not None)
+                    with state.tracer.start_as_current_span("routing.quota.settle") as quota_span:
+                        quota_span.set_attribute("routing.team", team.id)
+                        quota_span.set_attribute("routing.usage.known", result is not None)
                         quota_started = monotonic()
                         try:
                             await state.quota.settle(key, reservation, result.usage["total_tokens"] if result else 0)
@@ -719,12 +730,20 @@ async def trace_lookup(request: Request, query: str):
         for scope in batch.get("scopeSpans", []):
             for span in scope.get("spans", []):
                 attributes = {item.get("key"): next(iter(item.get("value", {}).values()), None) for item in span.get("attributes", [])}
-                safe_keys = ("service.name", "http.method", "http.route", "http.status_code", "db.system", "db.operation.name", "nexusai.")
-                safe_attributes = {key: value for key, value in attributes.items() if key.startswith("nexusai.") or key in safe_keys}
+                safe_keys = {"service.name", "http.method", "http.route", "http.status_code", "db.system", "db.operation.name"}
+                safe_attributes = {key: value for key, value in attributes.items() if key in safe_keys}
+                for key, value in attributes.items():
+                    suffix = key.partition(".")[2]
+                    if suffix in TRACE_CUSTOM_ATTRIBUTE_SUFFIXES:
+                        safe_attributes[f"routing.{suffix}"] = value
                 start_ns = int(span.get("startTimeUnixNano", 0))
                 end_ns = int(span.get("endTimeUnixNano", 0))
+                span_name = str(span.get("name", "unknown"))
+                span_suffix = span_name.partition(".")[2]
+                if span_suffix in TRACE_CUSTOM_SPAN_SUFFIXES:
+                    span_name = f"routing.{span_suffix}"
                 spans.append({
-                    "name": span.get("name", "unknown"), "duration_ms": round(max(0, end_ns - start_ns) / 1_000_000, 2),
+                    "name": span_name, "duration_ms": round(max(0, end_ns - start_ns) / 1_000_000, 2),
                     "start_ns": start_ns, "status": span.get("status", {}).get("code", "Unset"),
                     "attributes": {**resource_attributes, **safe_attributes},
                 })
@@ -734,7 +753,7 @@ async def trace_lookup(request: Request, query: str):
         span["offset_ms"] = round((span["start_ns"] - first) / 1_000_000, 2)
         del span["start_ns"]
     tempo_query = {"schemaVersion": "1", "panes": json.dumps({
-        "nexus": {"datasource": "nexus-tempo", "queries": [{"refId": "A", "queryType": "traceql", "query": f'{{ trace:id = "{trace_id}" }}'}], "range": {"from": "now-1h", "to": "now"}},
+        "routing": {"datasource": "routing-tempo", "queries": [{"refId": "A", "queryType": "traceql", "query": f'{{ trace:id = "{trace_id}" }}'}], "range": {"from": "now-1h", "to": "now"}},
     }, separators=(",", ":")), "orgId": "1"}
     return {
         "request_id": event.get("id") if event else None,
@@ -759,17 +778,17 @@ async def run_overload_mode(sample_count, concurrency, protected, tracer):
         nonlocal admitted, completed, rejected, max_active
         started = monotonic()
         LAB_REQUESTS.labels("overload", "incoming").inc()
-        with tracer.start_as_current_span("nexusai.overload.request") as span:
-            span.set_attribute("nexusai.simulated", True)
-            span.set_attribute("nexusai.overload.mode", mode)
-            span.set_attribute("nexusai.overload.index", index)
+        with tracer.start_as_current_span("routing.overload.request") as span:
+            span.set_attribute("routing.simulated", True)
+            span.set_attribute("routing.overload.mode", mode)
+            span.set_attribute("routing.overload.index", index)
             if not await gate.acquire("mock"):
                 rejected += 1
                 rejections["concurrency"] += 1
                 LAB_REQUESTS.labels("overload", "rejected").inc()
                 LAB_REJECTIONS.labels("concurrency", mode).inc()
-                span.set_attribute("nexusai.rejection.reason", "concurrency")
-                span.add_event("nexusai.request.rejected", {"reason": "concurrency", "simulated": True})
+                span.set_attribute("routing.rejection.reason", "concurrency")
+                span.add_event("routing.request.rejected", {"reason": "concurrency", "simulated": True})
                 return
             admitted += 1
             max_active = max(max_active, gate.active)
@@ -817,13 +836,13 @@ async def overload_experiment(request: Request, body: OverloadExperiment):
         state = request.app.state
         start = monotonic()
         started_at = int(time())
-        with state.tracer.start_as_current_span("nexusai.experiment.overload") as span:
-            span.set_attribute("nexusai.simulated", True)
-            span.set_attribute("nexusai.experiment.samples", body.requests)
-            span.set_attribute("nexusai.experiment.concurrency", body.concurrency)
+        with state.tracer.start_as_current_span("routing.experiment.overload") as span:
+            span.set_attribute("routing.simulated", True)
+            span.set_attribute("routing.experiment.samples", body.requests)
+            span.set_attribute("routing.experiment.concurrency", body.concurrency)
             protected = await run_overload_mode(body.requests, body.concurrency, True, state.tracer)
             unprotected = await run_overload_mode(body.requests, body.concurrency, False, state.tracer)
-            span.set_attribute("nexusai.experiment.protected_rejections", protected["rejected"])
+            span.set_attribute("routing.experiment.protected_rejections", protected["rejected"])
             trace_id = f"{trace.get_current_span().get_span_context().trace_id:032x}"
         return {
             "experiment": "overload", "simulation": "bounded in-process mock workload; no Ollama inference",
@@ -851,10 +870,10 @@ async def reliability_experiment(request: Request, body: ReliabilityExperiment):
     async def measure(enabled):
         latencies = []
         successes = failures = recoveries = 0
-        with state.tracer.start_as_current_span("nexusai.experiment.reliability") as span:
-            span.set_attribute("nexusai.simulated", True)
-            span.set_attribute("nexusai.experiment.fallback_enabled", enabled)
-            span.set_attribute("nexusai.experiment.failure", body.failure)
+        with state.tracer.start_as_current_span("routing.experiment.reliability") as span:
+            span.set_attribute("routing.simulated", True)
+            span.set_attribute("routing.experiment.fallback_enabled", enabled)
+            span.set_attribute("routing.experiment.failure", body.failure)
             for _ in range(body.samples):
                 attempts = []
                 providers = [MockFailure(body.failure)]
@@ -870,8 +889,8 @@ async def reliability_experiment(request: Request, body: ReliabilityExperiment):
                 LAB_REQUESTS.labels("reliability", "success" if completion is not None else "failure").inc()
                 if completion is not None and len(attempts) > 1:
                     LAB_REQUESTS.labels("reliability", "recovered").inc()
-            span.set_attribute("nexusai.experiment.successes", successes)
-            span.set_attribute("nexusai.experiment.failures", failures)
+            span.set_attribute("routing.experiment.successes", successes)
+            span.set_attribute("routing.experiment.failures", failures)
             return {
                 "fallback_enabled": enabled, "samples": body.samples,
                 "successes": successes, "failures": failures, "recoveries": recoveries,
@@ -884,7 +903,7 @@ async def reliability_experiment(request: Request, body: ReliabilityExperiment):
     started_at = int(time())
     try:
         async with asyncio.timeout(12):
-            with state.tracer.start_as_current_span("nexusai.experiment.reliability.comparison") as span:
+            with state.tracer.start_as_current_span("routing.experiment.reliability.comparison") as span:
                 fallback_enabled = await measure(True)
                 fallback_disabled = await measure(False)
                 trace_id = f"{trace.get_current_span().get_span_context().trace_id:032x}"

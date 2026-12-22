@@ -9,8 +9,8 @@ from dotenv import dotenv_values
 ROOT = Path(__file__).resolve().parents[1]
 ENV = dotenv_values(ROOT / ".env")
 REDIS_URL = ENV.get("REDIS_URL", "redis://127.0.0.1:28003/0")
-PREFIX = "nexusai:integration:"
-REDIS_TEST_PATTERN = "nx:*nexusai:integration:*"
+PREFIX = "llm-routing-control-plane:integration:"
+REDIS_TEST_PATTERN = "nx:*llm-routing-control-plane:integration:*"
 
 
 @pytest.fixture(scope="session")

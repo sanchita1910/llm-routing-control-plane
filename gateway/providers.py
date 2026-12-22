@@ -121,7 +121,7 @@ class MockFailure:
 
 
 async def route(providers, messages, max_tokens, attempts, deadline):
-    tracer = trace.get_tracer("nexusai.providers")
+    tracer = trace.get_tracer("routing.providers")
     for provider in providers:
         start = monotonic()
         remaining = deadline - start
@@ -129,8 +129,8 @@ async def route(providers, messages, max_tokens, attempts, deadline):
             break
         attempt = {"provider": provider.name, "simulated": provider.simulated}
         with tracer.start_as_current_span(f"provider.{provider.name}") as span:
-            span.set_attribute("nexusai.provider", provider.name)
-            span.set_attribute("nexusai.simulated", provider.simulated)
+            span.set_attribute("routing.provider", provider.name)
+            span.set_attribute("routing.simulated", provider.simulated)
             try:
                 async with asyncio.timeout(min(remaining, provider.timeout)):
                     result = await provider.complete(messages, max_tokens)
@@ -139,11 +139,11 @@ async def route(providers, messages, max_tokens, attempts, deadline):
             except ProviderError as exc:
                 error = exc
             else:
-                span.set_attribute("nexusai.provider.outcome", "success")
+                span.set_attribute("routing.provider.outcome", "success")
                 attempts.append({**attempt, "error": None, "duration_ms": round((monotonic() - start) * 1000, 1)})
                 return provider.name, result
-            span.set_attribute("nexusai.provider.outcome", "error")
-            span.set_attribute("nexusai.provider.error", error.code)
+            span.set_attribute("routing.provider.outcome", "error")
+            span.set_attribute("routing.provider.error", error.code)
             span.set_status(Status(StatusCode.ERROR, error.code))
         attempts.append({
             **attempt, "error": error.code, "uncertain": error.uncertain,

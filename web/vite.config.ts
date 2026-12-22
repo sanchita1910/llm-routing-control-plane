@@ -3,13 +3,13 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), 'NEXUS_')
+  const env = loadEnv(mode, process.cwd(), 'ROUTING_')
   const publicDemo = mode === 'public'
   return {
     plugins: [react(), tailwindcss()],
     define: {
-      __NEXUS_PUBLIC_MODE__: JSON.stringify(publicDemo),
-      __NEXUS_GRAFANA_URL__: JSON.stringify(publicDemo ? '' : env.NEXUS_GRAFANA_URL || ''),
+      __ROUTING_PUBLIC_MODE__: JSON.stringify(publicDemo),
+      __ROUTING_GRAFANA_URL__: JSON.stringify(publicDemo ? '' : env.ROUTING_GRAFANA_URL || ''),
     },
     build: { sourcemap: false, outDir: publicDemo ? 'dist-public' : 'dist' },
     ...(publicDemo ? {} : {

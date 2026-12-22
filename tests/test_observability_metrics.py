@@ -36,7 +36,7 @@ def test_public_trace_sanitizer_replaces_ids_and_drops_sensitive_attributes():
     raw = {"spans": [{
         "name": "POST", "offset_ms": 0, "duration_ms": 4,
         "status": "Ok", "attributes": {
-            "http.route": "/v1/chat/completions", "nexusai.team": "private-team",
+            "http.route": "/v1/chat/completions", "routing.team": "private-team",
             "db.statement": "private-command", "http.target": "private-prompt",
         },
     }]}

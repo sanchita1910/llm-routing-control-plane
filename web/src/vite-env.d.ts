@@ -1,2 +1,2 @@
-declare const __NEXUS_PUBLIC_MODE__: boolean
-declare const __NEXUS_GRAFANA_URL__: string
+declare const __ROUTING_PUBLIC_MODE__: boolean
+declare const __ROUTING_GRAFANA_URL__: string

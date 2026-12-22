@@ -20,7 +20,7 @@ def team(team_id="it-studio", *, burst=8, rpm=600, budget=10_000):
 
 
 def test_atomic_concurrent_reservation_with_real_redis(clean_test_keys):
-    demo_team = team("nexusai:integration:atomic", burst=32, budget=1000)
+    demo_team = team("llm-routing-control-plane:integration:atomic", burst=32, budget=1000)
     async def run():
         client = Redis.from_url(REDIS_URL, decode_responses=True)
         quota = Quota(client)
@@ -41,7 +41,7 @@ def test_atomic_concurrent_reservation_with_real_redis(clean_test_keys):
 
 
 def test_unknown_usage_keeps_conservative_reservation_in_real_redis(clean_test_keys):
-    demo_team = team("nexusai:integration:unknown-usage", budget=2000)
+    demo_team = team("llm-routing-control-plane:integration:unknown-usage", budget=2000)
     async def run():
         client = Redis.from_url(REDIS_URL, decode_responses=True)
         quota = Quota(client)
@@ -58,8 +58,8 @@ def test_unknown_usage_keeps_conservative_reservation_in_real_redis(clean_test_k
 
 
 def test_rate_limit_refill_and_budget_rejection(clean_test_keys):
-    demo_team = team("nexusai:integration:rate", burst=1, rpm=6000, budget=5000)
-    poor = team("nexusai:integration:budget", burst=8, budget=500)
+    demo_team = team("llm-routing-control-plane:integration:rate", burst=1, rpm=6000, budget=5000)
+    poor = team("llm-routing-control-plane:integration:budget", burst=8, budget=500)
     async def run():
         client = Redis.from_url(REDIS_URL, decode_responses=True)
         quota = Quota(client)
@@ -80,8 +80,8 @@ def test_rate_limit_refill_and_budget_rejection(clean_test_keys):
 
 
 def test_team_isolation_and_utc_rollover(clean_test_keys):
-    studio = team("nexusai:integration:studio", budget=1000)
-    research = team("nexusai:integration:research", budget=1000)
+    studio = team("llm-routing-control-plane:integration:studio", budget=1000)
+    research = team("llm-routing-control-plane:integration:research", budget=1000)
     async def run():
         client = Redis.from_url(REDIS_URL, decode_responses=True)
         quota = Quota(client)
@@ -105,7 +105,7 @@ def test_team_isolation_and_utc_rollover(clean_test_keys):
 
 
 def test_redis_script_persistence_across_container_restart_marker(clean_test_keys):
-    marker = "nx:nexusai:integration:persist-marker"
+    marker = "nx:llm-routing-control-plane:integration:persist-marker"
     clean_test_keys.set(marker, "before-restart", ex=3600)
     assert clean_test_keys.get(marker) == "before-restart"
 
@@ -138,7 +138,7 @@ def test_live_simulated_fallbacks_and_error_routes(live_gateway):
         assert key not in json.dumps(trace_json)
         spans = [span for batch in trace_json["batches"] for scope in batch["scopeSpans"] for span in scope["spans"]]
         names = {span["name"] for span in spans}
-        assert "nexusai.route" in names
+        assert "routing.route" in names
         assert "provider.mock" in names
         assert "provider.ollama" in names
         assert "POST" in names
@@ -179,14 +179,14 @@ def test_live_observability_uses_prometheus_counts_and_histogram_percentiles(liv
     histogram_count = sum(bucket["value"] for bucket in metrics["distributions"]["latency_buckets"])
     prom_histogram = httpx.get(
         "http://127.0.0.1:28002/api/v1/query",
-        params={"query": "sum(increase(nexus_request_seconds_count[5m]))"},
+        params={"query": "sum(increase(routing_request_seconds_count[5m]))"},
     ).json()
     raw_histogram_count = float(prom_histogram["data"]["result"][0]["value"][1])
     assert abs(histogram_count - raw_histogram_count) < 0.05
     assert metrics["capacity"]["active_global"] == 0
     assert metrics["capacity"]["active_by_team"]["studio"] == 0
 
-    prom = httpx.get("http://127.0.0.1:28002/api/v1/query", params={"query": "sum(increase(nexus_requests_total[5m]))"}).json()
+    prom = httpx.get("http://127.0.0.1:28002/api/v1/query", params={"query": "sum(increase(routing_requests_total[5m]))"}).json()
     raw_count = float(prom["data"]["result"][0]["value"][1])
     assert abs(raw_count - golden["requests_in_window"]) < 0.05
     assert metrics["process"]["cpu_cores"] is not None
@@ -270,9 +270,9 @@ def test_mock_only_overload_and_reliability_labs(live_gateway):
     assert data["fallback_disabled"]["failures"] == 2
     assert data["fallback_disabled"]["successes"] == 0
     metrics = httpx.get(f"{base}/metrics").text
-    assert "nexus_inflight_chats 0.0" in metrics
-    assert 'nexus_lab_rejections_total{mode="protected",reason="concurrency"}' in metrics
-    assert 'nexus_rejections_total{reason="payload"}' in metrics
+    assert "routing_inflight_chats 0.0" in metrics
+    assert 'routing_lab_rejections_total{mode="protected",reason="concurrency"}' in metrics
+    assert 'routing_rejections_total{reason="payload"}' in metrics
 
     trace_response = None
     for _ in range(60):

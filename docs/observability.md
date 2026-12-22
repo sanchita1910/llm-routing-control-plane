@@ -17,7 +17,7 @@ Set `OTEL_ENABLED=0` in the gateway process environment to disable SDK, FastAPI,
 - `POST /api/demo/labs/overload` accepts at most 48 mock operations and offered concurrency at most 12. It compares the same `ConcurrencyGate` implementation configured with a four-operation cap against a harness-only control arm. The control arm is bounded by the user-selected concurrency and never calls the live gateway or Ollama. It returns counts, actual measured operation latency, recovery probe latency, counters, and a trace ID.
 - `POST /api/demo/labs/reliability` runs 1–8 sequential samples per arm against deterministic mock providers, comparing fallback enabled and disabled for HTTP 429, HTTP 503, or a bounded timeout. It returns sample size, success/failure/recovery counts, measured p50/p95, duration, and trace ID.
 
-Prometheus metrics include `nexus_rejections_total`, `nexus_quota_rejections_total`, `nexus_inflight_chats`, `nexus_lab_requests_total`, `nexus_lab_rejections_total`, and `nexus_lab_active_requests`. Lab metrics are separate from real gateway request, fallback, and provider metrics.
+Prometheus metrics include `routing_rejections_total`, `routing_quota_rejections_total`, `routing_inflight_chats`, `routing_lab_requests_total`, `routing_lab_rejections_total`, and `routing_lab_active_requests`. Lab metrics are separate from real gateway request, fallback, and provider metrics.
 
 ## Limits
 

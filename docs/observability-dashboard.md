@@ -12,13 +12,13 @@ Prometheus histograms are cumulative buckets. Dashboard histograms difference ad
 
 | Display | Source and definition | Unit / caveat |
 |---|---|---|
-| Requests in window / traffic | `nexus_requests_total`; `increase` for range count, `rate` for throughput | requests, requests/second |
-| Active requests / saturation | `nexus_inflight_chats`; active divided by configured global gateway admission limit | requests; ratio of gateway admission, not Ollama hardware utilization |
+| Requests in window / traffic | `routing_requests_total`; `increase` for range count, `rate` for throughput | requests, requests/second |
+| Active requests / saturation | `routing_inflight_chats`; active divided by configured global gateway admission limit | requests; ratio of gateway admission, not Ollama hardware utilization |
 | Errors | Non-2xx request counter rate divided by total request rate | ratio; N/A when denominator is absent or zero |
 | Average latency | Request duration histogram sum rate / count rate | milliseconds; includes end-to-end gateway request duration |
 | p50, p95, p99 | `histogram_quantile` over request duration buckets | milliseconds; approximate bucket-based percentiles |
 | Provider availability / errors | Successful or non-success provider attempt counters divided by all attempts, grouped by bounded provider and result labels | ratio over observed attempts; this is attempt success, not an uptime probe |
-| Provider p95 | `nexus_provider_seconds` histogram grouped by provider | milliseconds; approximate; only observed attempts |
+| Provider p95 | `routing_provider_seconds` histogram grouped by provider | milliseconds; approximate; only observed attempts |
 | Fallback attempts / recoveries | Fallback and successful-recovery counters | requests; recovery rate = recovered / fallback attempts |
 | Input / output tokens | Successful response token counters | tokens in selected range; provider-reported values |
 | Inference tokens/second | Completion-token rate divided by Ollama generation-seconds rate | generated tokens/second, aggregated; N/A without both measurements |
