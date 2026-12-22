@@ -6,7 +6,7 @@
 
 Route OpenAI-compatible chat requests to Ollama, enforce team-scoped limits with Redis, and inspect provider behavior through a custom operations dashboard.
 
-[**Open the live demo**](https://brisk-delta-bnd8hom.tmp.now) · [Source on GitHub](https://github.com/sanchita1910/llm-routing-control-plane) · [Quick start](#quick-start) · [Architecture](#architecture) · [Metric guide](docs/observability-dashboard.md)
+[**Open the live demo**](https://brisk-delta-bnd8hom-sanchitasuryavanshi-9727.vercel.app) · [Source on GitHub](https://github.com/sanchita1910/llm-routing-control-plane) · [Quick start](#quick-start) · [Architecture](#architecture) · [Metric guide](docs/observability-dashboard.md)
 
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
@@ -25,7 +25,7 @@ The local project uses native Ollama for real inference, Redis for atomic limits
 
 ## Live portfolio demo
 
-**[Launch LLM Routing Control Plane](https://brisk-delta-bnd8hom.tmp.now)**
+**[Launch LLM Routing Control Plane](https://brisk-delta-bnd8hom-sanchitasuryavanshi-9727.vercel.app)**
 
 The public build includes the same six dashboard views. It uses a committed sanitized historical benchmark and trace, while playground, failure, overload, and reliability interactions run as bounded simulations in the browser. It does not send prompts to a model or make requests to a live gateway backend.
 

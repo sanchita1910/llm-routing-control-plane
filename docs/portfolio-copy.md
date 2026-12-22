@@ -24,4 +24,4 @@ The local gateway routes OpenAI-compatible chat requests to Ollama, reserves tea
 
 The public demo is a static Vercel site with sanitized recorded data and bounded browser simulations. Real Ollama inference remains local; no paid model API keys are required.
 
-[Live demo](https://brisk-delta-bnd8hom.tmp.now) · [Repository](https://github.com/sanchita1910/llm-routing-control-plane) · [Screen recording](ADD_RECORDING_URL)
+[Live demo](https://brisk-delta-bnd8hom-sanchitasuryavanshi-9727.vercel.app) · [Repository](https://github.com/sanchita1910/llm-routing-control-plane) · [Screen recording](ADD_RECORDING_URL)
