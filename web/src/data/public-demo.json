@@ -1,0 +1,624 @@
+{
+  "label": "Sanitized historical measurements",
+  "captured_at": "2026-12-17T02:03:03.706719+00:00",
+  "source": "20 successful sequential local Ollama gateway requests from the recorded otel-enabled benchmark.",
+  "privacy": "Prompts, responses, API keys, raw request and trace IDs, team budgets, host identity, and private telemetry are absent.",
+  "dashboard": {
+    "summary": {
+      "total": 20,
+      "success_rate": 1.0,
+      "fallbacks": 0,
+      "average_latency_ms": 30.355,
+      "distribution": {
+        "200": 20
+      },
+      "latency_buckets": [
+        {
+          "label": "\u2264100 ms",
+          "count": 20
+        },
+        {
+          "label": "101\u2013300 ms",
+          "count": 0
+        },
+        {
+          "label": "301 ms\u20131 s",
+          "count": 0
+        },
+        {
+          "label": "1\u20133 s",
+          "count": 0
+        },
+        {
+          "label": "3\u201310 s",
+          "count": 0
+        },
+        {
+          "label": ">10 s",
+          "count": 0
+        }
+      ]
+    },
+    "providers": [
+      {
+        "name": "Ollama",
+        "available": true,
+        "simulated": false
+      },
+      {
+        "name": "Mock provider",
+        "available": true,
+        "simulated": true
+      }
+    ],
+    "teams": [
+      {
+        "id": "studio",
+        "name": "Studio",
+        "key": "Not available in public demo",
+        "budget": null,
+        "used": null,
+        "reserved": null,
+        "remaining": null,
+        "reset": null,
+        "burst": null,
+        "per_minute": null,
+        "rate_rejections": null,
+        "budget_rejections": null
+      },
+      {
+        "id": "research",
+        "name": "Research",
+        "key": "Not available in public demo",
+        "budget": null,
+        "used": null,
+        "reserved": null,
+        "remaining": null,
+        "reset": null,
+        "burst": null,
+        "per_minute": null,
+        "rate_rejections": null,
+        "budget_rejections": null
+      }
+    ],
+    "models": [
+      {
+        "id": "llama3.2:1b"
+      }
+    ],
+    "history": [
+      {
+        "id": "recorded-sample-01",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 17.9,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-02",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 18.0,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-03",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 19.0,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-04",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 21.7,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-05",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 45.0,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-06",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 35.7,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-07",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 36.0,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-08",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 35.7,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-09",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 28.5,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-10",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 27.7,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-11",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 26.7,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-12",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 36.0,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-13",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 32.8,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-14",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 36.7,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-15",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 33.5,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-16",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 21.8,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-17",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 47.0,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-18",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 32.5,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-19",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 28.4,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      },
+      {
+        "id": "recorded-sample-20",
+        "team": null,
+        "created": 1797472983,
+        "status": 200,
+        "error": null,
+        "model": "llama3.2:1b",
+        "latency_ms": 26.5,
+        "provider": "Ollama",
+        "fallback": false,
+        "attempts": [],
+        "usage": null,
+        "trace_id": null,
+        "source": "sanitized recorded benchmark sample"
+      }
+    ]
+  },
+  "observability": {
+    "window": "recorded-sample",
+    "source": "Historical recorded benchmark; not live gateway or Prometheus data.",
+    "available": true,
+    "golden_signals": {
+      "traffic_rps": null,
+      "requests_in_window": 20,
+      "error_rate": 0.0,
+      "latency_avg_ms": 30.355,
+      "latency_p50_ms": 28.5,
+      "latency_p95_ms": 45.0,
+      "latency_p99_ms": 47.0,
+      "active_requests": null,
+      "saturation_ratio": null
+    },
+    "providers": [
+      {
+        "provider": "ollama",
+        "attempts": 20,
+        "successes": 20,
+        "errors": 0,
+        "availability": 1.0,
+        "error_rate": 0.0,
+        "p95_ms": null
+      }
+    ],
+    "fallback": {
+      "attempts": 0,
+      "recoveries": 0,
+      "recovery_rate": null
+    },
+    "tokens": {
+      "input": null,
+      "output": null,
+      "inference_tokens_per_second": null
+    },
+    "durations": {
+      "model_load_ms": null,
+      "prompt_eval_ms": null,
+      "generation_ms": null,
+      "gateway_overhead_ms": null,
+      "quota_operations_ms": {}
+    },
+    "rejections": [],
+    "capacity": {
+      "active_global": null,
+      "limit_global": null,
+      "limit_per_team": null,
+      "active_by_team": {}
+    },
+    "process": {
+      "cpu_cores": null,
+      "memory_bytes": null,
+      "uptime_seconds": null
+    },
+    "telemetry": {
+      "tracing_enabled": true,
+      "collector_exported_spans": null,
+      "collector_failed_spans": null,
+      "tempo_spans_ingested": null,
+      "tempo_ready": null
+    },
+    "series": {
+      "traffic": [],
+      "latency_p95": []
+    },
+    "distributions": {
+      "status_codes": [
+        {
+          "status": "200",
+          "value": 20
+        }
+      ],
+      "latency_samples_ms": [
+        17.9,
+        18.0,
+        19.0,
+        21.7,
+        45.0,
+        35.7,
+        36.0,
+        35.7,
+        28.5,
+        27.7,
+        26.7,
+        36.0,
+        32.8,
+        36.7,
+        33.5,
+        21.8,
+        47.0,
+        32.5,
+        28.4,
+        26.5
+      ]
+    },
+    "definitions": {
+      "window": "One captured sequential benchmark sample, n=20; no timestamps are retained per request.",
+      "percentiles": "Nearest-rank: sorted sample at ceil(n \u00d7 quantile), 1-indexed.",
+      "gateway_overhead": "Not captured in public benchmark source; N/A.",
+      "availability": "Successful recorded requests divided by sample count."
+    },
+    "captured_at": "2026-12-17T02:03:03.706719+00:00"
+  },
+  "traces": [
+    {
+      "request_id": "recorded-request-01",
+      "trace_id": "recorded-trace-01",
+      "provider_outcome": "Successful Ollama completion",
+      "fallback": false,
+      "attempts": [
+        {
+          "provider": "Ollama",
+          "simulated": false,
+          "error": null,
+          "duration_ms": 572.4
+        }
+      ],
+      "spans": [
+        {
+          "name": "POST /api/demo/chat",
+          "offset_ms": 0,
+          "duration_ms": 576.83,
+          "status": "Unset",
+          "attributes": {
+            "http.route": "/api/demo/chat",
+            "http.method": "POST",
+            "http.status_code": "200"
+          }
+        },
+        {
+          "name": "POST /api/demo/chat http receive",
+          "offset_ms": 0.07,
+          "duration_ms": 0.17,
+          "status": "Unset",
+          "attributes": {}
+        },
+        {
+          "name": "nexusai.quota.reserve",
+          "offset_ms": 0.39,
+          "duration_ms": 1.59,
+          "status": "Unset",
+          "attributes": {
+            "nexusai.quota.outcome": "reserved"
+          }
+        },
+        {
+          "name": "EVAL",
+          "offset_ms": 0.43,
+          "duration_ms": 1.53,
+          "status": "Unset",
+          "attributes": {
+            "db.system": "redis"
+          }
+        },
+        {
+          "name": "nexusai.route",
+          "offset_ms": 2.0,
+          "duration_ms": 572.48,
+          "status": "Unset",
+          "attributes": {
+            "nexusai.fallback": false,
+            "nexusai.provider": "ollama"
+          }
+        },
+        {
+          "name": "provider.ollama",
+          "offset_ms": 2.1,
+          "duration_ms": 572.37,
+          "status": "Unset",
+          "attributes": {
+            "nexusai.provider": "ollama",
+            "nexusai.simulated": false,
+            "nexusai.provider.outcome": "success"
+          }
+        },
+        {
+          "name": "POST",
+          "offset_ms": 2.24,
+          "duration_ms": 571.79,
+          "status": "Unset",
+          "attributes": {
+            "http.method": "POST",
+            "http.status_code": "200"
+          }
+        },
+        {
+          "name": "nexusai.quota.settle",
+          "offset_ms": 574.5,
+          "duration_ms": 1.08,
+          "status": "Unset",
+          "attributes": {}
+        },
+        {
+          "name": "EVAL",
+          "offset_ms": 574.52,
+          "duration_ms": 1.04,
+          "status": "Unset",
+          "attributes": {
+            "db.system": "redis"
+          }
+        },
+        {
+          "name": "LPUSH LTRIM HINCRBY HINCRBY HINCRBY HINCRBY HINCRBY HINCRBY EXPIREAT HINCRBY HIN",
+          "offset_ms": 575.68,
+          "duration_ms": 0.76,
+          "status": "Unset",
+          "attributes": {
+            "db.system": "redis"
+          }
+        },
+        {
+          "name": "POST /api/demo/chat http send",
+          "offset_ms": 576.54,
+          "duration_ms": 0.01,
+          "status": "Unset",
+          "attributes": {
+            "http.status_code": "200"
+          }
+        },
+        {
+          "name": "POST /api/demo/chat http send",
+          "offset_ms": 576.62,
+          "duration_ms": 0.01,
+          "status": "Unset",
+          "attributes": {}
+        }
+      ],
+      "sanitized": true,
+      "simulated": false
+    }
+  ]
+}

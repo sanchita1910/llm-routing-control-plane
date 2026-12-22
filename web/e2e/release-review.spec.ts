@@ -1,0 +1,75 @@
+import { expect, test } from '@playwright/test'
+import { mkdir } from 'node:fs/promises'
+import path from 'node:path'
+
+const screenshots = path.resolve(process.cwd(), '../docs/screenshots')
+
+test('all dashboard views render with live responses and telemetry', async ({ page }) => {
+  await mkdir(screenshots, { recursive: true })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: /operator/i })).toBeVisible()
+  await expect(page.getByText('Actual request data')).toBeVisible()
+  await page.screenshot({ path: path.join(screenshots, '01-overview.png'), fullPage: true })
+
+  await page.getByRole('button', { name: 'Playground' }).click()
+  await expect(page.getByRole('heading', { name: 'New completion' })).toBeVisible()
+  await page.getByRole('button', { name: /Send prompt/ }).click()
+  await expect(page.getByText('COMPLETED')).toBeVisible({ timeout: 60_000 })
+  const requestId = await page.evaluate(async () => {
+    const data = await (await fetch('/api/demo/dashboard')).json()
+    return data.history.find((event: { status: number; trace_id?: string }) => event.status === 200 && event.trace_id)?.id
+  })
+  expect(requestId).toMatch(/^[0-9a-f]{32}$/i)
+  await page.screenshot({ path: path.join(screenshots, '02-playground.png'), fullPage: true })
+
+  await page.getByRole('button', { name: 'Failure lab' }).click()
+  await page.getByRole('button', { name: /Run failure test/ }).click()
+  await expect(page.locator('.route-visual')).toBeVisible({ timeout: 60_000 })
+  await expect(page.locator('.route-node')).toHaveCount(2)
+  await expect(page.locator('.route-node').first()).toContainText('SIMULATED')
+  await expect(page.locator('.route-node').last()).toContainText('ollama')
+  await page.screenshot({ path: path.join(screenshots, '03-failure-lab.png'), fullPage: true })
+
+  await page.getByRole('button', { name: 'Request inspector' }).click()
+  await expect(page.getByRole('heading', { name: 'Request inspector' })).toBeVisible()
+  await expect(page.locator('.inspector-rows .table-row').first()).toBeVisible()
+  await page.screenshot({ path: path.join(screenshots, '04-request-inspector.png') })
+
+  await page.getByRole('button', { name: 'Teams & limits' }).click()
+  await expect(page.getByRole('heading', { name: 'Teams & limits' })).toBeVisible()
+  await expect(page.locator('.team-card')).toHaveCount(2)
+  await page.screenshot({ path: path.join(screenshots, '05-teams-limits.png'), fullPage: true })
+
+  await page.getByRole('button', { name: 'Observability lab' }).click()
+  await expect(page.getByRole('heading', { name: 'Observability lab' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Live Metrics' })).toBeVisible()
+  await expect(page.getByText('live Prometheus scrape of NexusAI gateway')).toBeVisible()
+  const ollamaAttempts = page.locator('.provider-metrics-row').filter({ hasText: 'ollama' }).locator('span').first()
+  await expect(ollamaAttempts).not.toHaveText('N/A')
+  expect(Number(await ollamaAttempts.textContent())).toBeGreaterThan(0)
+  const ollamaP95 = page.locator('.provider-metrics-row').filter({ hasText: 'ollama' }).locator('span').last()
+  await expect(ollamaP95).not.toHaveText('N/A')
+  await page.screenshot({ path: path.join(screenshots, '06-observability-live-metrics.png'), fullPage: true })
+  await page.getByRole('tab', { name: 'Trace Explorer' }).click()
+  await page.getByLabel('Request or trace ID').fill(requestId)
+  await page.getByRole('button', { name: 'Find trace' }).click()
+  await expect(page.locator('.trace-span-row').first()).toBeVisible({ timeout: 15_000 })
+  await page.screenshot({ path: path.join(screenshots, '07-observability-trace-explorer.png'), fullPage: true })
+  await page.getByRole('tab', { name: 'Overload Lab' }).click()
+  await page.getByRole('button', { name: /Run bounded experiment/ }).click()
+  await expect(page.getByText('Protected admission')).toBeVisible({ timeout: 15_000 })
+  await page.screenshot({ path: path.join(screenshots, '08-observability-overload-lab.png'), fullPage: true })
+  await page.getByRole('tab', { name: 'Reliability Experiments' }).click()
+  await page.getByRole('button', { name: /Compare reliability/ }).click()
+  await expect(page.getByText('Fallback enabled', { exact: false })).toBeVisible({ timeout: 15_000 })
+  await page.setViewportSize({ width: 1440, height: 2300 })
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.screenshot({ path: path.join(screenshots, '09-observability-reliability.png'), fullPage: true })
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.locator('.menu-toggle').click()
+  await expect(page.getByRole('button', { name: 'Observability lab' })).toBeVisible()
+  await page.getByRole('button', { name: 'Teams & limits' }).click()
+  const fitsMobileWidth = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+  expect(fitsMobileWidth).toBe(true)
+})

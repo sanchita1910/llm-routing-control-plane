@@ -1,0 +1,18 @@
+flowchart LR
+  UI[React + TypeScript dashboard] -->|same-origin demo routes| API[FastAPI gateway]
+  Client[OpenAI-compatible API client] -->|Bearer team key| API
+  API -->|atomic rate token + UTC budget reservation| Redis[(Redis AOF)]
+  API -->|real completion| Ollama[Native Ollama on macOS]
+  API -->|selected Failure Lab only| Mock[Deterministic simulated provider]
+  Mock -->|429 / 503 / timeout| API
+  API -->|fallback| Ollama
+  API -->|bounded history and daily team stats, no prompt text| Redis
+  API -->|structured logs + request ID| Logs[Local terminal]
+  API -->|request ID + trace ID| Inspector[Request Inspector]
+  UI -->|bounded mock experiments| Labs[Observability Lab]
+  Labs -->|measured spans + experiment metrics| API
+  Prom[Prometheus] -->|scrape /metrics| API
+  Grafana[Grafana] --> Prom
+  API -->|OTLP traces| Collector[OpenTelemetry Collector]
+  Collector --> Tempo[(Grafana Tempo)]
+  Grafana --> Tempo
