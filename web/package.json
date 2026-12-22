@@ -1,5 +1,5 @@
 {
-  "name": "nexusai-dashboard",
+  "name": "llm-routing-control-plane-dashboard",
   "version": "1.0.0",
   "private": true,
   "type": "module",

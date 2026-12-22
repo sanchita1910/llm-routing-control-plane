@@ -40,7 +40,7 @@ def live_gateway():
     try:
         response = httpx.get("http://127.0.0.1:28000/v1/models", headers={"Authorization": f"Bearer {key}"}, timeout=1)
     except httpx.HTTPError:
-        pytest.skip("Start the local NexusAI gateway on port 28000")
+        pytest.skip("Start the local LLM Routing Control Plane gateway on port 28000")
     assert response.status_code == 200
     yield httpx, key
 

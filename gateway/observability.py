@@ -154,7 +154,7 @@ async def read_observability(request, window="15m"):
     return {
         "window": window,
         "available": True,
-        "source": "live Prometheus scrape of NexusAI gateway",
+        "source": "live Prometheus scrape of LLM Routing Control Plane gateway",
         "sampled_at": now,
         "golden_signals": {
             "traffic_rps": values["request_rate"],

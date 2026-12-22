@@ -11,14 +11,14 @@
 
 ## Resume bullets
 
-- Built NexusAI, an OpenAI-compatible local LLM gateway with provider fallback, fictional team API keys, Redis-backed atomic rate limiting, and daily token budgets.
+- Built LLM Routing Control Plane, an OpenAI-compatible local LLM gateway with provider fallback, fictional team API keys, Redis-backed atomic rate limiting, and daily token budgets.
 - Developed a React and TypeScript operations dashboard with provider health, controlled failure experiments, request timelines, and Prometheus metrics.
 - Added FastAPI, HTTPX, and Redis tracing with Tempo trace search, plus bounded overload and reliability experiments with measured results.
 - Implemented global and team-scoped concurrency gates, streamed request limits, bounded inference deadlines, and fail-closed Redis quotas.
 
 ## LinkedIn launch draft
 
-I built NexusAI, an AI infrastructure portfolio project that makes LLM routing and failure recovery visible.
+I built LLM Routing Control Plane, an AI infrastructure portfolio project that makes LLM routing and failure recovery visible.
 
 The local gateway routes OpenAI-compatible chat requests to Ollama, reserves team budgets atomically in Redis, and exposes metrics and traces through Prometheus and OpenTelemetry. The dashboard includes a controlled failure lab and a request inspector.
 

@@ -13,6 +13,8 @@ test('public Vercel build stays isolated and exposes six-view mock demo', async 
   })
   await page.goto('/')
   await expect(page.getByText('Public demo · recorded')).toBeVisible()
+  await expect(page.getByText('LLM Routing', { exact: true })).toBeVisible()
+  await expect(page.locator('.footer')).toContainText('LLM Routing Control Plane')
   await page.screenshot({ path: path.join(screenshots, '12-public-overview.png'), fullPage: true })
   await expect(page.getByText('Actual request data')).toBeVisible()
   await page.getByRole('button', { name: 'Request inspector' }).click()

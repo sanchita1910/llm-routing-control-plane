@@ -1,4 +1,4 @@
-# NexusAI API
+# LLM Routing Control Plane API
 
 The interactive OpenAPI specification is served at `/docs` by the running local gateway.
 

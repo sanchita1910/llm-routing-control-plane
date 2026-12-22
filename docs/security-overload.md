@@ -1,6 +1,6 @@
 # Security and overload protection
 
-NexusAI is a local portfolio application, not a public service. FastAPI binds to `127.0.0.1:28000`; Docker publishes Grafana, Prometheus, Redis, OTLP, and Tempo query ports to loopback only. The API checks request hosts and browser origins, rejects oversized streamed bodies at 16 KiB, validates prompts and output token counts, sets a 30-second overall inference deadline, and returns structured load-shed responses with `Retry-After`.
+LLM Routing Control Plane is a local portfolio application, not a public service. FastAPI binds to `127.0.0.1:28000`; Docker publishes Grafana, Prometheus, Redis, OTLP, and Tempo query ports to loopback only. The API checks request hosts and browser origins, rejects oversized streamed bodies at 16 KiB, validates prompts and output token counts, sets a 30-second overall inference deadline, and returns structured load-shed responses with `Retry-After`.
 
 ## Application resource controls
 
@@ -13,7 +13,7 @@ NexusAI is a local portfolio application, not a public service. FastAPI binds to
 
 ## What these controls do not provide
 
-These safeguards reduce application-level resource exhaustion: large request parsing, excess concurrent inference, quota abuse, slow upstream calls, and overload recovery. They do **not** provide comprehensive network-level DDoS mitigation, upstream bandwidth protection, bot filtering, volumetric attack absorption, or multi-region availability. NexusAI intentionally has no Nginx/WAF/Cloudflare/AWS Shield or public ingress layer. Do not expose these loopback services to a network.
+These safeguards reduce application-level resource exhaustion: large request parsing, excess concurrent inference, quota abuse, slow upstream calls, and overload recovery. They do **not** provide comprehensive network-level DDoS mitigation, upstream bandwidth protection, bot filtering, volumetric attack absorption, or multi-region availability. LLM Routing Control Plane intentionally has no Nginx/WAF/Cloudflare/AWS Shield or public ingress layer. Do not expose these loopback services to a network.
 
 ## Data handling
 

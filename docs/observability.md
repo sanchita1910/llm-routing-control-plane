@@ -1,6 +1,6 @@
 # Observability
 
-NexusAI exports traces from the local FastAPI process to the OpenTelemetry Collector on `127.0.0.1:28004` (OTLP gRPC) or `127.0.0.1:28006` (OTLP HTTP). The Collector forwards traces to Tempo, whose query service is on `127.0.0.1:28005`. Grafana on `127.0.0.1:28001` has provisioned Prometheus and Tempo data sources. Prometheus scrapes gateway metrics from port `28000`.
+LLM Routing Control Plane exports traces from the local FastAPI process to the OpenTelemetry Collector on `127.0.0.1:28004` (OTLP gRPC) or `127.0.0.1:28006` (OTLP HTTP). The Collector forwards traces to Tempo, whose query service is on `127.0.0.1:28005`. Grafana on `127.0.0.1:28001` has provisioned Prometheus and Tempo data sources. Prometheus scrapes gateway metrics from port `28000`.
 
 ## Trace content
 
@@ -8,7 +8,7 @@ FastAPI, HTTPX, and Redis instrumentation is enabled by default. Custom spans co
 
 Prompts, completions, bearer tokens, Redis command arguments, and API-key values are not intentionally added to custom span attributes or structured request history. The Trace Explorer API applies an attribute allowlist before returning span data. Provider/model names, HTTP route/status, database operation, simulated-failure classification, team ID, and duration may appear. Failure Lab and experiment injection is labeled as simulated.
 
-Set `OTEL_ENABLED=0` in the gateway process environment to disable SDK, FastAPI, HTTPX, and Redis tracing for controlled local comparisons. The default is enabled. Application metrics and request accounting remain enabled when tracing is disabled. Restart only the NexusAI gateway after changing this value; do not edit telemetry services for the comparison.
+Set `OTEL_ENABLED=0` in the gateway process environment to disable SDK, FastAPI, HTTPX, and Redis tracing for controlled local comparisons. The default is enabled. Application metrics and request accounting remain enabled when tracing is disabled. Restart only the LLM Routing Control Plane gateway after changing this value; do not edit telemetry services for the comparison.
 
 ## Observability Lab endpoints
 

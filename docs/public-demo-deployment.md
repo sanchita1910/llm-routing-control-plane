@@ -1,6 +1,6 @@
 # Separate public portfolio demo
 
-Status: **claimed and transferred to the user’s Vercel account**. The user’s Vercel dashboard screenshot shows the production deployment as Ready. The deployed app code came from local commit `3e2602e`; its temporary URL is now claimed. The claim URL is intentionally not stored in this repository. The local NexusAI project remains the source of truth for Ollama, Redis enforcement, Prometheus, OpenTelemetry, Grafana, and Tempo. Public mode is a static build with committed, sanitized historical measurements and browser-only simulations. No Vercel function or public API is configured.
+Status: **claimed and transferred to the user’s Vercel account**. The user’s Vercel dashboard screenshot shows the production deployment as Ready. The deployed app code came from local commit `3e2602e`; its temporary URL is now claimed. The claim URL is intentionally not stored in this repository. The local LLM Routing Control Plane project remains the source of truth for Ollama, Redis enforcement, Prometheus, OpenTelemetry, Grafana, and Tempo. Public mode is a static build with committed, sanitized historical measurements and browser-only simulations. No Vercel function or public API is configured.
 
 ## Public build boundary
 

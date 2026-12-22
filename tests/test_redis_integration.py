@@ -168,7 +168,7 @@ def test_live_observability_uses_prometheus_counts_and_histogram_percentiles(liv
     time.sleep(6)  # Prometheus scrape interval is five seconds.
     metrics = httpx.get(f"{base}/api/demo/observability", params={"window": "5m"}).json()
     assert metrics["available"] is True
-    assert metrics["source"] == "live Prometheus scrape of NexusAI gateway"
+    assert metrics["source"] == "live Prometheus scrape of LLM Routing Control Plane gateway"
     golden = metrics["golden_signals"]
     assert golden["requests_in_window"] >= 1
     assert golden["latency_p50_ms"] is not None

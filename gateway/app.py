@@ -303,7 +303,7 @@ async def lifespan(app):
         raise RuntimeError("Team API keys must be distinct")
     provider = None
     if TRACING_ENABLED:
-        resource = Resource.create({"service.name": os.getenv("OTEL_SERVICE_NAME", "nexusai-gateway")})
+        resource = Resource.create({"service.name": os.getenv("OTEL_SERVICE_NAME", "llm-routing-control-plane-gateway")})
         provider = TracerProvider(resource=resource)
         provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(
             endpoint=os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://127.0.0.1:28004"), insecure=True,
@@ -339,7 +339,7 @@ async def lifespan(app):
         provider.shutdown()
 
 
-app = FastAPI(title="NexusAI", lifespan=lifespan)
+app = FastAPI(title="LLM Routing Control Plane", lifespan=lifespan)
 app.add_middleware(RequestSizeLimitMiddleware, limit=MAX_REQUEST_BYTES)
 if TRACING_ENABLED:
     FastAPIInstrumentor.instrument_app(app)
@@ -358,7 +358,7 @@ async def local_requests(request, call_next):
         or (origin is not None and origin != f"{request.url.scheme}://{request.url.netloc}")
         or request.headers.get("sec-fetch-site") == "cross-site"
     ):
-        response = error_response(403, "local_access_only", "Use the local NexusAI origin.")
+        response = error_response(403, "local_access_only", "Use the local LLM Routing Control Plane origin.")
         mark_rejection("local_access_only")
     else:
         response = await call_next(request)

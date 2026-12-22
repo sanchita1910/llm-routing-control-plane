@@ -1,6 +1,6 @@
 {
   "uid": "nexusai",
-  "title": "NexusAI Gateway",
+  "title": "LLM Routing Control Plane",
   "schemaVersion": 39,
   "panels": [
     {

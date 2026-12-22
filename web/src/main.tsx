@@ -125,7 +125,7 @@ function App() {
         setPage(simulate ? 'Failure lab' : 'Playground')
       }
     } catch {
-      setError('Gateway is not responding. Start Redis, Ollama and the NexusAI server.')
+      setError('Gateway is not responding. Start Redis, Ollama and the LLM Routing Control Plane server.')
     } finally {
       setSending(false)
       void refresh()
@@ -170,7 +170,7 @@ function App() {
         setError('The completion returned, but authoritative request history is unavailable. Fallback outcome is unverified.')
       }
     } catch {
-      setError('Gateway is not responding. Start Redis, Ollama and the NexusAI server.')
+      setError('Gateway is not responding. Start Redis, Ollama and the LLM Routing Control Plane server.')
     } finally {
       setSending(false)
       void refresh()
@@ -199,12 +199,12 @@ function App() {
     <aside className={cx('sidebar', menu && 'sidebar-open')}>
       <div className="brand">
         <div className="brand-mark"><AudioLines size={21} strokeWidth={2.5}/></div>
-        <span>Nexus<span className="brand-ai">AI</span></span>
+        <span>LLM Routing</span>
         <button className="icon-button sidebar-close" onClick={() => setMenu(false)}><X size={17}/></button>
       </div>
       <div className="workspace">
-          <div className="workspace-mark">N</div>
-        <div className="workspace-info"><b>NexusAI demo</b><span>{PUBLIC_DEMO ? 'Static public mode' : 'Local environment'}</span></div>
+          <div className="workspace-mark">L</div>
+        <div className="workspace-info"><b>Routing Control Plane demo</b><span>{PUBLIC_DEMO ? 'Static public mode' : 'Local environment'}</span></div>
         <ChevronDown size={15} className="muted"/>
       </div>
       <nav>{nav.map(section => <div className="nav-section" key={section.group}>
@@ -217,7 +217,7 @@ function App() {
       </div>)}</nav>
       <div className="sidebar-bottom">
         <button className="nav-item" onClick={() => setToast(PUBLIC_DEMO ? 'API documentation is available in the project repository.' : 'API documentation is available at /docs')}><CircleHelp size={17}/><span>Documentation</span><ArrowDownLeft size={14} className="muted"/></button>
-        <div className="profile"><div className="avatar">N</div><div className="profile-info"><b>Demo operator</b><span>{PUBLIC_DEMO ? 'Public portfolio demo' : 'Local workspace'}</span></div><MoreHorizontal size={18} className="muted"/></div>
+        <div className="profile"><div className="avatar">L</div><div className="profile-info"><b>Demo operator</b><span>{PUBLIC_DEMO ? 'Public portfolio demo' : 'Local workspace'}</span></div><MoreHorizontal size={18} className="muted"/></div>
       </div>
     </aside>
 
@@ -231,7 +231,7 @@ function App() {
             <span className="pulse"/>{PUBLIC_DEMO ? 'Public demo · recorded' : snapshot?.providers.some(provider => provider.name === 'Ollama' && provider.available) ? 'Gateway online' : 'Gateway offline'}
           </div>
           <button className="icon-button refresh-button" onClick={() => { void refresh(); setToast('Metrics refreshed') }} title="Refresh metrics"><RefreshCw size={16}/></button>
-          <div className="top-avatar">N</div>
+          <div className="top-avatar">L</div>
         </div>
       </header>
 
@@ -246,7 +246,7 @@ function App() {
         {page === 'Teams & limits' && <Teams snapshot={snapshot}/>}
         {page === 'Observability lab' && <ObservabilityLab/>}
       </div>
-      <footer className="footer"><span><span className="footer-mark">N</span> NexusAI Gateway <span className="footer-version">v1.0.0</span></span>
+      <footer className="footer"><span><span className="footer-mark">L</span> LLM Routing Control Plane <span className="footer-version">v1.0.0</span></span>
         <span><span className="footer-dot"/>{PUBLIC_DEMO ? 'Static demo · no private services connected' : 'Running locally on your machine'}</span>{!PUBLIC_DEMO && <button onClick={() => { const url = grafanaTraceUrl(''); if (url) window.open(url.split('/explore')[0], '_blank', 'noopener,noreferrer') }}>Grafana <ArrowRight size={13}/></button>}</footer>
     </main>
     {toast && <div className="toast"><ShieldCheck size={16}/>{toast}</div>}
@@ -319,7 +319,7 @@ function Overview({ snapshot, setPage, greeting, runFailure, recent, bars }: {
         <button className="budget-manage" onClick={() => setPage('Teams & limits')}>Manage team limits <ArrowRight size={14}/></button>
       </section>
     </div>
-    <div className="overview-cta"><div className="cta-icon"><Sparkles size={18}/></div><div><b>Ready to test the recovery path?</b><span>Trigger a controlled provider failure and watch NexusAI recover automatically.</span></div>
+    <div className="overview-cta"><div className="cta-icon"><Sparkles size={18}/></div><div><b>Ready to test the recovery path?</b><span>Trigger a controlled provider failure and watch LLM Routing Control Plane recover automatically.</span></div>
       <button className="button cta-button" onClick={runFailure}><Radio size={15}/> Open Failure Lab <ArrowRight size={14}/></button></div>
   </div>
 }

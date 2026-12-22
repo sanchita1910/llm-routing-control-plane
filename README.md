@@ -1,12 +1,12 @@
 <div align="center">
 
-# NexusAI
+# LLM Routing Control Plane
 
 ### A local-first LLM gateway with observable fallback routing
 
 Route OpenAI-compatible chat requests to Ollama, enforce team-scoped limits with Redis, and inspect provider behavior through a custom operations dashboard.
 
-[**Open the live demo**](https://brisk-delta-bnd8hom.tmp.now) · [Quick start](#quick-start) · [Architecture](#architecture) · [Metric guide](docs/observability-dashboard.md)
+[**Open the live demo**](https://brisk-delta-bnd8hom.tmp.now) · [Source on GitHub](https://github.com/sanchita1910/llm-routing-control-plane) · [Quick start](#quick-start) · [Architecture](#architecture) · [Metric guide](docs/observability-dashboard.md)
 
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
@@ -17,17 +17,17 @@ Route OpenAI-compatible chat requests to Ollama, enforce team-scoped limits with
 
 ---
 
-## Why NexusAI
+## Why LLM Routing Control Plane
 
-NexusAI applies familiar infrastructure practices to AI requests. Every chat call passes through a small FastAPI gateway that authenticates fictional demo teams, reserves a daily token budget, routes to a provider, records measured usage, and exposes request and trace details.
+LLM Routing Control Plane applies familiar infrastructure practices to AI requests. Every chat call passes through a small FastAPI gateway that authenticates fictional demo teams, reserves a daily token budget, routes to a provider, records measured usage, and exposes request and trace details.
 
 The local project uses native Ollama for real inference, Redis for atomic limits, Prometheus for metrics, and OpenTelemetry with Tempo for traces. A separate Vercel deployment presents a sanitized portfolio demo: its interactions are explicitly labeled browser simulations and it never connects to the local machine or services.
 
 ## Live portfolio demo
 
-**[Launch NexusAI](https://brisk-delta-bnd8hom.tmp.now)**
+**[Launch LLM Routing Control Plane](https://brisk-delta-bnd8hom.tmp.now)**
 
-The public build includes the same six dashboard views. It uses a committed sanitized historical benchmark and trace, while playground, failure, overload, and reliability interactions run as bounded simulations in the browser. It does not send prompts to a model or make requests to a NexusAI backend.
+The public build includes the same six dashboard views. It uses a committed sanitized historical benchmark and trace, while playground, failure, overload, and reliability interactions run as bounded simulations in the browser. It does not send prompts to a model or make requests to a live gateway backend.
 
 ## Dashboard
 
@@ -93,7 +93,7 @@ The public site is isolated from the local system. It has no API route, serverle
 - Docker Desktop with Compose
 - Ollama for macOS
 
-Ollama runs natively for local hardware acceleration. Redis, Prometheus, Grafana, the OTLP Collector, and Tempo run on an isolated NexusAI Docker network with separate persistent volumes.
+Ollama runs natively for local hardware acceleration. Redis, Prometheus, Grafana, the OTLP Collector, and Tempo run on the project’s isolated Docker network with separate persistent volumes.
 
 ### Run locally
 
@@ -139,7 +139,7 @@ Open [http://127.0.0.1:28000](http://127.0.0.1:28000). FastAPI docs are at [http
 | OTLP HTTP | `127.0.0.1:28006` |
 | Native Ollama | `127.0.0.1:11434` |
 
-All NexusAI-published ports are loopback-only. These ports, volumes, Redis storage, and Docker network are dedicated to NexusAI.
+All locally published ports are loopback-only. Ports, volumes, Redis storage, and the Docker network are dedicated to this project.
 
 ### Frontend development
 

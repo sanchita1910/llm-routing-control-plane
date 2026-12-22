@@ -43,7 +43,7 @@ test('all dashboard views render with live responses and telemetry', async ({ pa
   await page.getByRole('button', { name: 'Observability lab' }).click()
   await expect(page.getByRole('heading', { name: 'Observability lab' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Live Metrics' })).toBeVisible()
-  await expect(page.getByText('live Prometheus scrape of NexusAI gateway')).toBeVisible()
+  await expect(page.getByText('live Prometheus scrape of LLM Routing Control Plane gateway')).toBeVisible()
   const ollamaAttempts = page.locator('.provider-metrics-row').filter({ hasText: 'ollama' }).locator('span').first()
   await expect(ollamaAttempts).not.toHaveText('N/A')
   expect(Number(await ollamaAttempts.textContent())).toBeGreaterThan(0)

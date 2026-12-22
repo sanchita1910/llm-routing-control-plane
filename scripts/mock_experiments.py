@@ -32,7 +32,7 @@ def main():
         ).raise_for_status().json()
     result = {
         "measured_at_utc": datetime.now(timezone.utc).isoformat(),
-        "environment": "local NexusAI on loopback; mock-only experiment APIs; no Ollama inference",
+        "environment": "local LLM Routing Control Plane on loopback; mock-only experiment APIs; no Ollama inference",
         "overload": overload,
         "reliability": reliability,
         "limitations": [
